@@ -64,6 +64,10 @@ jobs:
         # collect coverage for all packages beyond the one under test
         cover-pkg: ./...
 
+        # Consume a prebuilt coverage profile instead of running go test.
+        # Lets a single go test run feed both JUnit reports and this action.
+        coverprofile-path: go.cov
+
         # Ignore code-generated files when calculating coverage totals
         ignore-pattern: |
           \.pb\.go$

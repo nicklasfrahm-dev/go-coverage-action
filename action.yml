@@ -24,6 +24,10 @@ inputs:
   cover-pkg:
     description: 'Parameter to pass to go tests -coverpkg argument. Leave empty to omit flag'
     default: ''
+  coverprofile-path:
+    description: 'Path to an existing coverage profile produced by an earlier go test run. When set, this action does not run go test; it consumes the profile directly. Combine with the caller running go test once for both JUnit and coverage.'
+    required: false
+    default: ''
   test-args:
     description: 'Additional build arguments to pass to go test'
     default: '[]'
