@@ -34042,7 +34042,20 @@ async function generateCoverage() {
       ...(coverPkg ? ['-coverpkg', coverPkg] : []),
       ...testPkgs.split('\n'),
     ]);
-  await exec('go', args);
+  const profileInput = core.getInput('coverprofile-path');
+  if (profileInput) {
+    // Resolve to an absolute path once: go tool cover runs in
+    // working-directory, but this action reads the profile from the
+    // workspace root. Without this, a relative path breaks one of the two.
+    const profilePath = path.resolve(profileInput);
+    if (!fs.existsSync(profilePath)) {
+      throw `coverprofile-path ${profileInput} does not exist; run go test with -coverprofile first`;
+    }
+    core.info(`Using prebuilt coverage profile ${profilePath}`);
+    report.gocovPathname = profilePath;
+  } else {
+    await exec('go', args);
+  }
 
   const pkgStats = {};
   const [globalPct, skippedFileCount, pkgStmts] = await calcCoverage(
