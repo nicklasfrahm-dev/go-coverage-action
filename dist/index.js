@@ -34374,23 +34374,29 @@ async function generateReport() {
     const token = core.getInput('token');
     const octokit = github.getOctokit(token);
     const pr_number = ctx.payload.pull_request.number;
-    const prev_comment_id = await findPreviousComment(octokit, pr_number);
-    if (prev_comment_id) {
-      core.info(`Updating existing comment id ${prev_comment_id}`);
-      await octokit.rest.issues.updateComment({
-        owner: ctx.payload.repository.owner.login,
-        repo: ctx.payload.repository.name,
-        comment_id: prev_comment_id,
-        body: comment,
-      });
-    } else {
-      core.info('Creating new comment');
-      await octokit.rest.issues.createComment({
-        owner: ctx.payload.repository.owner.login,
-        repo: ctx.payload.repository.name,
-        issue_number: pr_number,
-        body: comment,
-      });
+    try {
+      const prev_comment_id = await findPreviousComment(octokit, pr_number);
+      if (prev_comment_id) {
+        core.info(`Updating existing comment id ${prev_comment_id}`);
+        await octokit.rest.issues.updateComment({
+          owner: ctx.payload.repository.owner.login,
+          repo: ctx.payload.repository.name,
+          comment_id: prev_comment_id,
+          body: comment,
+        });
+      } else {
+        core.info('Creating new comment');
+        await octokit.rest.issues.createComment({
+          owner: ctx.payload.repository.owner.login,
+          repo: ctx.payload.repository.name,
+          issue_number: pr_number,
+          body: comment,
+        });
+      }
+    } catch (e) {
+      // Fork PRs run with a read-only GITHUB_TOKEN that cannot post
+      // comments; the coverage results are already published above.
+      core.warning(`Failed to comment on PR #${pr_number}: ${e}`);
     }
   }
 }
